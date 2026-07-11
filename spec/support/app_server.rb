@@ -16,6 +16,8 @@ module AppServer
     return if @pid
 
     root = File.expand_path("../..", __dir__)
+    require "fileutils"
+    FileUtils.mkdir_p(File.join(root, "tmp"))
     @pid = spawn(
       "bundle", "exec", "puma", "-p", PORT.to_s, "-e", "production",
       "config.ru",
