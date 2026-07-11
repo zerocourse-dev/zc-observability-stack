@@ -1,0 +1,33 @@
+# OpenTelemetry Collector configuration.
+#
+# Receives OTLP over gRPC (4317) and HTTP (4318) from the instrumented
+# app and prints every span to stdout via the debug exporter. The spec
+# reads spans back from the collector's container logs (see
+# spec/support/spans.rb). This file is infrastructure — you do not edit it.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 200ms
+
+exporters:
+  # Detailed stdout output — the spec parses these blocks from the
+  # container logs to verify the trace tree.
+  debug:
+    verbosity: detailed
+
+service:
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]

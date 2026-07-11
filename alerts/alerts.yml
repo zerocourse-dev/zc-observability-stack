@@ -1,0 +1,9 @@
+# Prometheus alert rules. Define two SLO-based alerts here.
+#
+# TODO: add HighP99Latency (p99 > 500ms via histogram_quantile over
+# http_request_duration_seconds_bucket) and HighErrorRate (5xx ratio > 1%).
+# Each needs escalation metadata (an escalation label + escalation_policy
+# annotation) and a runbook link.
+groups:
+  - name: checkout-service-slo
+    rules: []

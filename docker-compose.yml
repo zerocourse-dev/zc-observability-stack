@@ -1,0 +1,42 @@
+# Observability backend for local dev and CI.
+#
+#   docker compose up -d --wait
+#
+# - otel-collector receives OTLP from the app and writes spans to
+#   ./tmp/spans.json (read back by the trace specs).
+# - prometheus scrapes the app's /metrics endpoint.
+#
+# The app itself runs on the host (started by the specs), not in compose,
+# so the specs can drive it directly and read its in-process state.
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    command: ["--config=/etc/otel/collector-config.yaml"]
+    volumes:
+      - ./otel/collector-config.yaml:/etc/otel/collector-config.yaml:ro
+    ports:
+      - "${OTEL_GRPC_PORT:-4317}:4317"
+      - "${OTEL_HTTP_PORT:-4318}:4318"
+    healthcheck:
+      test: ["CMD", "/otelcol-contrib", "--help"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts:/etc/prometheus/rules:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${PROM_PORT:-9090}:9090"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090/-/ready"]
+      interval: 3s
+      timeout: 5s
+      retries: 20

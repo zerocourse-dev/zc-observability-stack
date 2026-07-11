@@ -1,0 +1,11 @@
+Gemfile.lock
+.bundle/
+vendor/
+test-results.json
+tmp/
+.skeleton-backup/
+smoke.rb
+e2e.rb
+e2e2.rb
+dbg*.rb
+parse_test.rb
